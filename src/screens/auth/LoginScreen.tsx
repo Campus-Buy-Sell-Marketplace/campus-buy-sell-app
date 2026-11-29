@@ -40,10 +40,15 @@ export const LoginScreen: React.FC = () => {
 
   const handleSubmit = async () => {
     setErrorMessage(null);
+    const ALLOWED_DOMAIN = 'medhaviskillsuniversity.edu.in';
 
     if (activeTab === 'signin') {
       if (!email.trim() || !password) {
         setErrorMessage('Please enter both email and password.');
+        return;
+      }
+      if (!email.trim().toLowerCase().endsWith(`@${ALLOWED_DOMAIN}`)) {
+        setErrorMessage(`Only @${ALLOWED_DOMAIN} email addresses are allowed.`);
         return;
       }
       try {
@@ -57,6 +62,10 @@ export const LoginScreen: React.FC = () => {
     } else {
       if (!name.trim() || !email.trim() || !password) {
         setErrorMessage('All fields are required.');
+        return;
+      }
+      if (!email.trim().toLowerCase().endsWith(`@${ALLOWED_DOMAIN}`)) {
+        setErrorMessage(`Only @${ALLOWED_DOMAIN} email addresses are allowed.`);
         return;
       }
       if (password.length < 6) {
