@@ -47,10 +47,6 @@ export const LoginScreen: React.FC = () => {
         setErrorMessage('Please enter both email and password.');
         return;
       }
-      if (!email.trim().toLowerCase().endsWith(`@${ALLOWED_DOMAIN}`)) {
-        setErrorMessage(`Only @${ALLOWED_DOMAIN} email addresses are allowed.`);
-        return;
-      }
       try {
         setLoading(true);
         await login({ email: email.trim(), password });
