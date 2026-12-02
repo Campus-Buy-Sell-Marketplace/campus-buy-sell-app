@@ -8,6 +8,7 @@ import {
   RefreshControl,
   FlatList,
   ActivityIndicator,
+  Alert,
   StatusBar,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -43,7 +44,7 @@ interface SellerDashboardScreenProps {
 }
 
 export const SellerDashboardScreen: React.FC<SellerDashboardScreenProps> = ({ navigation }) => {
-  const { user } = useAuth();
+  const { user, logout } = useAuth();
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [stats, setStats] = useState({
@@ -104,11 +105,24 @@ export const SellerDashboardScreen: React.FC<SellerDashboardScreenProps> = ({ na
     loadDashboardData(true);
   };
 
+  const handleLogout = () => {
+    Alert.alert('Sign Out', 'Are you sure you want to sign out of UniTrade?', [
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Sign Out',
+        style: 'destructive',
+        onPress: async () => {
+          await logout();
+        },
+      },
+    ]);
+  };
+
   const statCards: StatItem[] = [
     {
       key: 'revenue',
       label: 'Total Revenue',
-      value: `?${Number(stats.totalRevenue).toLocaleString('en-IN')}`,
+      value: `\u20B9${Number(stats.totalRevenue).toLocaleString('en-IN')}`,
       icon: 'cash',
       color: Colors.success,
       bgColor: '#ecfdf5',
@@ -151,14 +165,23 @@ export const SellerDashboardScreen: React.FC<SellerDashboardScreenProps> = ({ na
             Welcome back, {user?.name || 'Seller'}
           </Text>
         </View>
-        <TouchableOpacity
-          style={styles.notificationBtn}
-          activeOpacity={0.7}
-          onPress={() => navigation.navigate('Notifications')}
-        >
-          <Ionicons name="notifications-outline" size={22} color={Colors.text} />
-          {stats.pendingOrders > 0 && <View style={styles.notifBadgeDot} />}
-        </TouchableOpacity>
+        <View style={styles.headerActions}>
+          <TouchableOpacity
+            style={styles.notificationBtn}
+            activeOpacity={0.7}
+            onPress={() => navigation.navigate('ProfileTab', { screen: 'Notifications' })}
+          >
+            <Ionicons name="notifications-outline" size={22} color={Colors.text} />
+            {stats.pendingOrders > 0 && <View style={styles.notifBadgeDot} />}
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={styles.logoutIconBtn}
+            activeOpacity={0.7}
+            onPress={handleLogout}
+          >
+            <Ionicons name="log-out-outline" size={20} color="#dc2626" />
+          </TouchableOpacity>
+        </View>
       </View>
 
       <ScrollView
@@ -261,11 +284,11 @@ export const SellerDashboardScreen: React.FC<SellerDashboardScreenProps> = ({ na
                     {item.productName}
                   </Text>
                   <Text style={styles.orderBuyerName}>
-                    Buyer: {item.buyerName} • {item.date}
+                    Buyer: {item.buyerName} - {item.date}
                   </Text>
                 </View>
                 <View style={styles.orderRight}>
-                  <Text style={styles.orderPrice}>?{item.price.toFixed(2)}</Text>
+                  <Text style={styles.orderPrice}>{'\u20B9'}{item.price.toFixed(2)}</Text>
                   <Badge label={item.status} type="status" />
                 </View>
               </TouchableOpacity>
@@ -312,6 +335,11 @@ const styles = StyleSheet.create({
     color: Colors.textSecondary,
     marginTop: 2,
   },
+  headerActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.sm,
+  },
   notificationBtn: {
     width: 40,
     height: 40,
@@ -322,6 +350,16 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: Colors.border,
     position: 'relative',
+  },
+  logoutIconBtn: {
+    width: 40,
+    height: 40,
+    borderRadius: BorderRadius.full,
+    backgroundColor: '#fef2f2',
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: '#fecaca',
   },
   notifBadgeDot: {
     position: 'absolute',

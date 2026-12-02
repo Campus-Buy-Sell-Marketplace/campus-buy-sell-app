@@ -25,7 +25,7 @@ import Button from '../../components/common/Button';
 WebBrowser.maybeCompleteAuthSession();
 
 export const LoginScreen: React.FC = () => {
-  const { login, register, googleLogin } = useAuth();
+  const { login, register, loginWithToken } = useAuth();
   const [activeTab, setActiveTab] = useState<'signin' | 'register'>('signin');
 
   // Form states
@@ -87,40 +87,32 @@ export const LoginScreen: React.FC = () => {
     setErrorMessage(null);
     setGoogleLoading(true);
     try {
-      const authUrl = `${API_BASE_URL.replace('/api', '')}/api/auth/google`;
-      const result = await WebBrowser.openAuthSessionAsync(authUrl, 'unitrade://');
+      const redirectUri = 'unitrade://auth';
+      const authUrl = `${API_BASE_URL.replace('/api', '')}/api/auth/google?redirect_uri=${encodeURIComponent(redirectUri)}`;
+      const result = await WebBrowser.openAuthSessionAsync(authUrl, redirectUri);
 
       if (result.type === 'success' && result.url) {
         const parsedUrl = new URL(result.url);
         const token = parsedUrl.searchParams.get('token');
+        const oauthError = parsedUrl.searchParams.get('error');
+
         if (token) {
-          await googleLogin(token);
+          await loginWithToken(token);
+          return;
+        }
+        if (oauthError) {
+          setErrorMessage('Only Medhavi Skills University Google accounts (@medhaviskillsuniversity.edu.in) or registered accounts are allowed to sign in.');
           return;
         }
       }
-      Alert.alert(
-        'Google Authentication',
-        'Google sign-in is configured with backend OAuth. To test in local development, you can also use one of the quick demo accounts below.'
-      );
+      if (result.type === 'cancel' || result.type === 'dismiss') {
+        return;
+      }
+      setErrorMessage('Google sign-in could not be completed. Please try again.');
     } catch (err: any) {
       setErrorMessage(err.message || 'Google sign-in failed. Please try again.');
     } finally {
       setGoogleLoading(false);
-    }
-  };
-
-  const fillQuickAccount = (role: 'student' | 'seller' | 'admin') => {
-    setActiveTab('signin');
-    setErrorMessage(null);
-    if (role === 'student') {
-      setEmail('student@campus.edu');
-      setPassword('Password123!');
-    } else if (role === 'seller') {
-      setEmail('seller@campus.edu');
-      setPassword('Password123!');
-    } else if (role === 'admin') {
-      setEmail('admin@campus.edu');
-      setPassword('Password123!');
     }
   };
 
@@ -270,34 +262,6 @@ export const LoginScreen: React.FC = () => {
               </Text>
             </TouchableOpacity>
           </View>
-
-          {/* Quick Test Accounts Card */}
-          <View style={styles.testAccountsCard}>
-            <Text style={styles.testAccountsTitle}>⚡ Quick Demo Sign In</Text>
-            <Text style={styles.testAccountsSubtitle}>
-              Tap a chip below to auto-fill credentials:
-            </Text>
-            <View style={styles.chipRow}>
-              <TouchableOpacity
-                style={styles.chip}
-                onPress={() => fillQuickAccount('student')}
-              >
-                <Text style={styles.chipText}>🎓 Student</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={styles.chip}
-                onPress={() => fillQuickAccount('seller')}
-              >
-                <Text style={styles.chipText}>💼 Seller</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={styles.chip}
-                onPress={() => fillQuickAccount('admin')}
-              >
-                <Text style={styles.chipText}>🛡️ Admin</Text>
-              </TouchableOpacity>
-            </View>
-          </View>
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>
@@ -420,42 +384,6 @@ const styles = StyleSheet.create({
     fontSize: Typography.base,
     fontWeight: '600',
     color: Colors.text,
-  },
-  testAccountsCard: {
-    padding: Spacing.md,
-    backgroundColor: Colors.surface,
-    borderRadius: BorderRadius.xl,
-    borderWidth: 1,
-    borderColor: Colors.borderLight,
-    ...Shadow.sm,
-  },
-  testAccountsTitle: {
-    fontSize: Typography.base,
-    fontWeight: '700',
-    color: Colors.text,
-    marginBottom: 2,
-  },
-  testAccountsSubtitle: {
-    fontSize: Typography.xs,
-    color: Colors.textSecondary,
-    marginBottom: Spacing.sm,
-  },
-  chipRow: {
-    flexDirection: 'row',
-    gap: Spacing.sm,
-  },
-  chip: {
-    flex: 1,
-    paddingVertical: 9,
-    backgroundColor: Colors.primaryFaint,
-    borderRadius: BorderRadius.full,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  chipText: {
-    fontSize: Typography.xs,
-    fontWeight: '700',
-    color: Colors.primary,
   },
 });
 

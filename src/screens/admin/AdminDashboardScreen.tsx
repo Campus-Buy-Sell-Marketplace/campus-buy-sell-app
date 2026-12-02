@@ -6,7 +6,7 @@ import {
   ScrollView,
   TouchableOpacity,
   RefreshControl,
-  ActivityIndicator,
+  Alert,
   StatusBar,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -30,7 +30,7 @@ interface AdminDashboardScreenProps {
 }
 
 export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({ navigation }) => {
-  const { user } = useAuth();
+  const { user, logout } = useAuth();
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
 
@@ -71,8 +71,7 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({ navi
           setRecentActivity(parsed);
         }
       }
-    } catch (err) {
-      // Graceful fallback with zeros
+    } catch {
       setStats({
         totalUsers: 0,
         totalProducts: 0,
@@ -97,13 +96,33 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({ navi
     fetchDashboard(true);
   };
 
-  const statGridItems = [
+  const handleLogout = () => {
+    Alert.alert('Sign Out', 'Are you sure you want to sign out of UniTrade?', [
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Sign Out',
+        style: 'destructive',
+        onPress: async () => {
+          await logout();
+        },
+      },
+    ]);
+  };
+
+  const statGridItems: Array<{
+    key: string;
+    label: string;
+    value: string | number;
+    color: string;
+    icon: keyof typeof Ionicons.glyphMap;
+    route: string;
+  }> = [
     {
       key: 'users',
       label: 'Total Users',
       value: stats.totalUsers,
       color: Colors.primary,
-      iconEmoji: '??',
+      icon: 'people-outline',
       route: 'UsersTab',
     },
     {
@@ -111,7 +130,7 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({ navi
       label: 'Total Products',
       value: stats.totalProducts,
       color: '#7c3aed',
-      iconEmoji: '??',
+      icon: 'cube-outline',
       route: 'ListingsTab',
     },
     {
@@ -119,15 +138,15 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({ navi
       label: 'Total Orders',
       value: stats.totalOrders,
       color: Colors.success,
-      iconEmoji: '???',
+      icon: 'receipt-outline',
       route: 'ListingsTab',
     },
     {
       key: 'revenue',
       label: 'Total Revenue',
-      value: `?${Number(stats.totalRevenue).toLocaleString('en-IN')}`,
+      value: `\u20B9${Number(stats.totalRevenue).toLocaleString('en-IN')}`,
       color: Colors.warning,
-      iconEmoji: '??',
+      icon: 'cash-outline',
       route: 'PayoutsTab',
     },
   ];
@@ -138,18 +157,29 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({ navi
 
       {/* Header */}
       <View style={styles.header}>
-        <View>
+        <View style={styles.headerLeft}>
           <View style={styles.titleRow}>
             <Text style={styles.headerTitle}>Admin Panel</Text>
             <View style={styles.adminBadge}>
               <Ionicons name="shield-checkmark" size={14} color="#dc2626" />
-              <Text style={styles.adminBadgeText}>ADMIN</Text>
+              <Text style={styles.adminBadgeText}>
+                {user?.role === 'SUPER_ADMIN' ? 'SUPER ADMIN' : 'ADMIN'}
+              </Text>
             </View>
           </View>
           <Text style={styles.greetingText}>
             Hello, {user?.name || 'Administrator'}
           </Text>
         </View>
+
+        <TouchableOpacity
+          style={styles.logoutBtn}
+          activeOpacity={0.75}
+          onPress={handleLogout}
+        >
+          <Ionicons name="log-out-outline" size={18} color="#dc2626" />
+          <Text style={styles.logoutBtnText}>Sign Out</Text>
+        </TouchableOpacity>
       </View>
 
       <ScrollView
@@ -174,11 +204,11 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({ navi
               onPress={() => item.route && navigation.navigate(item.route)}
             >
               <View style={styles.statCardHeader}>
-                <Text style={styles.statEmoji}>{item.iconEmoji}</Text>
+                <Ionicons name={item.icon} size={22} color={item.color} />
                 <Ionicons name="arrow-forward" size={16} color={Colors.textMuted} />
               </View>
               <Text style={[styles.statValue, { color: item.color }]}>
-                {loading && !refreshing ? '—' : item.value}
+                {loading && !refreshing ? '-' : item.value}
               </Text>
               <Text style={styles.statLabel}>{item.label}</Text>
             </TouchableOpacity>
@@ -212,7 +242,7 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({ navi
                 activeOpacity={0.7}
                 onPress={() => navigation.navigate('UsersTab')}
               >
-                <Text style={styles.reviewBtnText}>Review ?</Text>
+                <Text style={styles.reviewBtnText}>Review</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -240,7 +270,7 @@ export const AdminDashboardScreen: React.FC<AdminDashboardScreenProps> = ({ navi
                 activeOpacity={0.7}
                 onPress={() => navigation.navigate('PayoutsTab')}
               >
-                <Text style={styles.reviewBtnText}>Process ?</Text>
+                <Text style={styles.reviewBtnText}>Process</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -292,9 +322,16 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.background,
   },
   header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
     paddingHorizontal: Spacing.lg,
     paddingTop: Spacing.md,
     paddingBottom: Spacing.sm,
+  },
+  headerLeft: {
+    flex: 1,
+    paddingRight: Spacing.sm,
   },
   titleRow: {
     flexDirection: 'row',
@@ -327,6 +364,22 @@ const styles = StyleSheet.create({
     color: Colors.textSecondary,
     marginTop: 2,
   },
+  logoutBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#fef2f2',
+    borderWidth: 1,
+    borderColor: '#fecaca',
+    paddingHorizontal: 10,
+    paddingVertical: 7,
+    borderRadius: BorderRadius.full,
+    gap: 5,
+  },
+  logoutBtnText: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: '#dc2626',
+  },
   scrollContent: {
     paddingHorizontal: Spacing.lg,
     paddingBottom: Spacing['3xl'],
@@ -350,9 +403,6 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     marginBottom: Spacing.xs,
-  },
-  statEmoji: {
-    fontSize: 22,
   },
   statValue: {
     fontSize: Typography.xl,

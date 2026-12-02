@@ -32,6 +32,13 @@ export const authService = {
     return { user, token };
   },
 
+  async loginWithToken(token: string): Promise<AuthResponse> {
+    await AsyncStorage.setItem('authToken', token);
+    const user = await this.getMe();
+    await AsyncStorage.setItem('userData', JSON.stringify(user));
+    return { user, token };
+  },
+
   async logout(): Promise<void> {
     try {
       await apiClient.post('/auth/logout');

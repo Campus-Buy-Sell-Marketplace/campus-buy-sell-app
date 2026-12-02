@@ -1,8 +1,9 @@
 import React from 'react';
 import { Platform, StyleSheet } from 'react-native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { Ionicons } from '@expo/vector-icons';
-import { AdminTabParamList } from '../types';
+import { AdminTabParamList, AdminStackParamList } from '../types';
 import { Colors } from '../constants/colors';
 
 // Screens
@@ -10,8 +11,24 @@ import AdminDashboardScreen from '../screens/admin/AdminDashboardScreen';
 import AdminUsersScreen from '../screens/admin/AdminUsersScreen';
 import AdminListingsScreen from '../screens/admin/AdminListingsScreen';
 import AdminPayoutsScreen from '../screens/admin/AdminPayoutsScreen';
+import ProfileScreen from '../screens/student/ProfileScreen';
+import EditProfileScreen from '../screens/student/EditProfileScreen';
+import SettingsScreen from '../screens/student/SettingsScreen';
+import NotificationsScreen from '../screens/student/NotificationsScreen';
 
 const Tab = createBottomTabNavigator<AdminTabParamList>();
+const ProfileStack = createNativeStackNavigator<AdminStackParamList>();
+
+function AdminProfileStackNavigator() {
+  return (
+    <ProfileStack.Navigator screenOptions={{ headerShown: false }}>
+      <ProfileStack.Screen name="AdminTabs" component={ProfileScreen} />
+      <ProfileStack.Screen name="EditProfile" component={EditProfileScreen} />
+      <ProfileStack.Screen name="Settings" component={SettingsScreen} />
+      <ProfileStack.Screen name="Notifications" component={NotificationsScreen} />
+    </ProfileStack.Navigator>
+  );
+}
 
 export const AdminNavigator: React.FC = () => {
   return (
@@ -61,6 +78,16 @@ export const AdminNavigator: React.FC = () => {
           tabBarLabel: 'Payouts',
           tabBarIcon: ({ color, focused }) => (
             <Ionicons name={focused ? 'card' : 'card-outline'} size={22} color={color} />
+          ),
+        }}
+      />
+      <Tab.Screen
+        name="ProfileTab"
+        component={AdminProfileStackNavigator}
+        options={{
+          tabBarLabel: 'Profile',
+          tabBarIcon: ({ color, focused }) => (
+            <Ionicons name={focused ? 'person' : 'person-outline'} size={22} color={color} />
           ),
         }}
       />

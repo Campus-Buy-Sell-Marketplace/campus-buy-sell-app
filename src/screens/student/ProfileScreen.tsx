@@ -149,39 +149,41 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ navigation }) => {
           </View>
         </View>
 
-        {/* Stats Row */}
-        <View style={[styles.statsCard, Shadow.sm]}>
-          <TouchableOpacity
-            style={styles.statCol}
-            onPress={() => navigation.navigate('OrdersScreen')}
-            activeOpacity={0.7}
-          >
-            <Text style={styles.statNumber}>{orderCount}</Text>
-            <Text style={styles.statLabel}>Orders</Text>
-          </TouchableOpacity>
+        {/* Stats Row (Student only) */}
+        {user?.role === 'STUDENT' && (
+          <View style={[styles.statsCard, Shadow.sm]}>
+            <TouchableOpacity
+              style={styles.statCol}
+              onPress={() => navigation.navigate('OrdersScreen')}
+              activeOpacity={0.7}
+            >
+              <Text style={styles.statNumber}>{orderCount}</Text>
+              <Text style={styles.statLabel}>Orders</Text>
+            </TouchableOpacity>
 
-          <View style={styles.statDivider} />
+            <View style={styles.statDivider} />
 
-          <TouchableOpacity
-            style={styles.statCol}
-            onPress={() => navigation.navigate('WishlistTab')}
-            activeOpacity={0.7}
-          >
-            <Text style={styles.statNumber}>{wishlistCount}</Text>
-            <Text style={styles.statLabel}>Wishlist</Text>
-          </TouchableOpacity>
+            <TouchableOpacity
+              style={styles.statCol}
+              onPress={() => navigation.navigate('WishlistTab')}
+              activeOpacity={0.7}
+            >
+              <Text style={styles.statNumber}>{wishlistCount}</Text>
+              <Text style={styles.statLabel}>Wishlist</Text>
+            </TouchableOpacity>
 
-          <View style={styles.statDivider} />
+            <View style={styles.statDivider} />
 
-          <TouchableOpacity
-            style={styles.statCol}
-            onPress={() => navigation.navigate('ChatTab')}
-            activeOpacity={0.7}
-          >
-            <Text style={styles.statNumber}>{chatCount}</Text>
-            <Text style={styles.statLabel}>Chats</Text>
-          </TouchableOpacity>
-        </View>
+            <TouchableOpacity
+              style={styles.statCol}
+              onPress={() => navigation.navigate('ChatTab')}
+              activeOpacity={0.7}
+            >
+              <Text style={styles.statNumber}>{chatCount}</Text>
+              <Text style={styles.statLabel}>Chats</Text>
+            </TouchableOpacity>
+          </View>
+        )}
 
         {/* Section: Account */}
         <Text style={styles.sectionHeader}>ACCOUNT</Text>
@@ -221,42 +223,26 @@ export const ProfileScreen: React.FC<ProfileScreenProps> = ({ navigation }) => {
           </TouchableOpacity>
         </View>
 
-        {/* Section: Seller Mode / Onboarding */}
-        <Text style={styles.sectionHeader}>CAMPUS COMMERCE</Text>
-        <View style={[styles.menuCard, Shadow.sm]}>
-          {user?.role === 'STUDENT' ? (
-            <TouchableOpacity
-              style={styles.menuItem}
-              onPress={() => navigation.navigate('SellerOnboarding')}
-              activeOpacity={0.7}
-            >
-              <Text style={styles.menuEmoji}>💼</Text>
-              <View style={styles.menuLabelCol}>
-                <Text style={styles.menuLabel}>Become a Seller</Text>
-                <Text style={styles.menuSubLabel}>Sell books, electronics, and supplies to peers</Text>
-              </View>
-              <Ionicons name="chevron-forward" size={18} color={Colors.textMuted} />
-            </TouchableOpacity>
-          ) : (
-            <TouchableOpacity
-              style={styles.menuItem}
-              onPress={() =>
-                Alert.alert(
-                  'Seller Dashboard',
-                  'You are registered as a seller! Switch to the Seller Mode in the app to manage listings, orders, and payouts.'
-                )
-              }
-              activeOpacity={0.7}
-            >
-              <Text style={styles.menuEmoji}>🏪</Text>
-              <View style={styles.menuLabelCol}>
-                <Text style={styles.menuLabel}>Seller Dashboard</Text>
-                <Text style={styles.menuSubLabel}>Manage products & fulfill orders</Text>
-              </View>
-              <Ionicons name="chevron-forward" size={18} color={Colors.textMuted} />
-            </TouchableOpacity>
-          )}
-        </View>
+        {/* Section: Seller Mode / Onboarding (Student only) */}
+        {user?.role === 'STUDENT' && (
+          <>
+            <Text style={styles.sectionHeader}>CAMPUS COMMERCE</Text>
+            <View style={[styles.menuCard, Shadow.sm]}>
+              <TouchableOpacity
+                style={styles.menuItem}
+                onPress={() => navigation.navigate('SellerOnboarding')}
+                activeOpacity={0.7}
+              >
+                <Text style={styles.menuEmoji}>💼</Text>
+                <View style={styles.menuLabelCol}>
+                  <Text style={styles.menuLabel}>Become a Seller</Text>
+                  <Text style={styles.menuSubLabel}>Sell books, electronics, and supplies to peers</Text>
+                </View>
+                <Ionicons name="chevron-forward" size={18} color={Colors.textMuted} />
+              </TouchableOpacity>
+            </View>
+          </>
+        )}
 
         {/* Section: Support */}
         <Text style={styles.sectionHeader}>SUPPORT & ABOUT</Text>

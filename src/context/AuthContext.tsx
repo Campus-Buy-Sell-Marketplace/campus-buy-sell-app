@@ -15,6 +15,7 @@ interface AuthContextType extends AuthState {
   login: (credentials: LoginCredentials) => Promise<void>;
   register: (data: RegisterData) => Promise<void>;
   googleLogin: (googleToken: string) => Promise<void>;
+  loginWithToken: (jwtToken: string) => Promise<void>;
   logout: () => Promise<void>;
   updateUser: (data: Partial<User>) => Promise<void>;
   refreshUser: () => Promise<void>;
@@ -136,6 +137,18 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     }
   };
 
+  const loginWithToken = async (jwtToken: string) => {
+    try {
+      const res = await authService.loginWithToken(jwtToken);
+      dispatch({ type: 'LOGIN_SUCCESS', payload: res });
+    } catch (e: any) {
+      await authService.logout();
+      const message = e.response?.data?.message || e.message || 'Google login failed';
+      dispatch({ type: 'ERROR', payload: message });
+      throw new Error(message);
+    }
+  };
+
   const logout = async () => {
     try {
       await authService.logout();
@@ -168,6 +181,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         login,
         register,
         googleLogin,
+        loginWithToken,
         logout,
         updateUser,
         refreshUser,

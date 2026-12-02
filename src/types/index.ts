@@ -188,4 +188,12 @@ export type AdminTabParamList = {
   UsersTab: undefined;
   ListingsTab: undefined;
   PayoutsTab: undefined;
+  ProfileTab: undefined;
+};
+
+export type AdminStackParamList = {
+  AdminTabs: undefined;
+  EditProfile: undefined;
+  Settings: undefined;
+  Notifications: undefined;
 };
